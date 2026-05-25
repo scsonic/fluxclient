@@ -33,8 +33,9 @@ def locate_includes(package_name):
     proc = subprocess.Popen(["pkg-config", "--cflags-only-I", package_name],
                             stdout=subprocess.PIPE)
     if proc.wait() == 0:
-        buf = proc.stdout.read().decode("utf8")
-        return buf[2:].rstrip()
+        buf = proc.stdout.read().decode("utf8").strip()
+        parts = buf.split()
+        return [p[2:] for p in parts if p.startswith("-I")]
     else:
         raise RuntimeError("Looking for package error: %s" % package_name)
 
@@ -43,14 +44,15 @@ def locate_library(package_name):
     proc = subprocess.Popen(["pkg-config", "--libs-only-L", package_name],
                             stdout=subprocess.PIPE)
     if proc.wait() == 0:
-        buf = proc.stdout.read().decode("utf8")
-        return buf[2:].rstrip()
+        buf = proc.stdout.read().decode("utf8").strip()
+        parts = buf.split()
+        return [p[2:] for p in parts if p.startswith("-L")]
     else:
         raise RuntimeError("Looking for package error: %s" % package_name)
 
 
 def is_windows():
-    return platform.platform().startswith("Windows")
+    return platform.system() == "Windows" or platform.platform().startswith("Windows")
 
 
 def is_posix():
@@ -58,11 +60,11 @@ def is_posix():
 
 
 def is_linux():
-    return platform.platform().startswith("Linux")
+    return platform.system() == "Linux" or platform.platform().startswith("Linux")
 
 
 def is_darwin():
-    return platform.platform().startswith("Darwin")
+    return platform.system() == "Darwin" or platform.platform().startswith("Darwin")
 
 
 def prepare_setup():
@@ -111,9 +113,9 @@ def get_entry_points():
 
 def get_default_extra_compile_args():
     if is_darwin():
-        return ["--stdlib=libc++", "-std=c++11", "-mmacosx-version-min=10.9"]
+        return ["--stdlib=libc++", "-std=c++17", "-mmacosx-version-min=11.0"]
     elif is_linux():
-        return ["-lstdc++", "-std=c++11"]
+        return ["-lstdc++", "-std=c++17"]
     elif is_windows():
         return []
 
@@ -161,7 +163,7 @@ def create_pcl_extentions():
                 library_dirs.append("/opt/homebrew/lib")
 
             try:
-                include_dirs += [locate_includes("flann")]
+                include_dirs += locate_includes("flann")
             except RuntimeError:
                 sys.stderr.write("library flann not found, its may cause "
                                  "compile issue in some environ.")
@@ -170,7 +172,7 @@ def create_pcl_extentions():
                 raise RuntimeError("boost lib include not found")
 
         if is_posix():
-            include_dirs += [locate_includes("eigen3")]
+            include_dirs += locate_includes("eigen3")
 
             libraries += ["pcl_common", "pcl_octree", "pcl_io", "pcl_kdtree",
                           "pcl_search", "pcl_sample_consensus", "pcl_filters",
@@ -178,14 +180,15 @@ def create_pcl_extentions():
                           "pcl_registration", "pcl_keypoints"]
             
             pcl_package = None
-            for v in ["1.15", "1.14", "1.13", "1.12", "1.11", "1.10", "1.9", "1.8", "1.7"]:
-                if has_package("pcl_common-" + v):
-                    pcl_package = "pcl_common-" + v
+            for v in ["", "1.15", "1.14", "1.13", "1.12", "1.11", "1.10", "1.9", "1.8", "1.7"]:
+                suffix = "-" + v if v else ""
+                if has_package("pcl_common" + suffix):
+                    pcl_package = "pcl_common" + suffix
                     break
             
             if pcl_package:
-                include_dirs += [locate_includes(pcl_package)]
-                library_dirs += [locate_library(pcl_package)]
+                include_dirs += locate_includes(pcl_package)
+                library_dirs += locate_library(pcl_package)
             else:
                 raise RuntimeError("Can not locate pcl includes.")
         elif is_windows():
