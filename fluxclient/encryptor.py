@@ -65,7 +65,10 @@ class KeyObject(object):
     @property
     def size(self):
         if self._size is None:
-            s = self._key.size()
+            try:
+                s = self._key.size_in_bits()
+            except AttributeError:
+                s = self._key.size()
             while s % 8 > 0:
                 s += 1
             self._size = s // 8

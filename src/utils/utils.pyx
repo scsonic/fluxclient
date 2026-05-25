@@ -168,7 +168,7 @@ cdef class GcodeToFcodeCpp:
         return b'FC' + b'x0001' + b'\n'
 
     cpdef extract_vector(self, obj):
-        cdef PathVector v = <PathVector> obj
+        pass
 
     cpdef sub_convert_path(self):
         # self.path_js = FcodeBase.path_to_js(self.path)

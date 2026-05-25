@@ -62,13 +62,13 @@ def parse_cert(der_cert):
     return dataset
 
 
-class SSLSocket(ssl.SSLSocket):
+class SSLSocket(object):
     server_key = None
     client_key = None
 
     def __init__(self, sock, client_key=None, device=None,
                  ignore_key_validation=False):
-        super(SSLSocket, self).__init__(sock, do_handshake_on_connect=False)
+        self._ssl_sock = ssl.wrap_socket(sock, do_handshake_on_connect=False)
 
         self.__buffer = bytearray(4096)
         self.__bufferv = memoryview(self.__buffer)
@@ -86,7 +86,7 @@ class SSLSocket(ssl.SSLSocket):
         if length <= self.__buffered:
             return
 
-        l = self.recv_into(self.__bufferv[self.__buffered:length])
+        l = self._ssl_sock.recv_into(self.__bufferv[self.__buffered:length])
         if l:
             self.__buffered += l
             return l
@@ -95,7 +95,7 @@ class SSLSocket(ssl.SSLSocket):
 
     def do_handshake(self):
         try:
-            super(SSLSocket, self).do_handshake()
+            self._ssl_sock.do_handshake()
         except ssl.SSLWantReadError:
             return 1
         except ssl.SSLWantWriteError:
@@ -107,7 +107,7 @@ class SSLSocket(ssl.SSLSocket):
         if self.__handshake_flag == __WAIT_REMOTE__:
             self.__read_buffer(64)
             if self.__buffered == 64:
-                bincert = self.getpeercert(True)
+                bincert = self._ssl_sock.getpeercert(True)
                 cert = parse_cert(bincert)  # noqa
                 # TODO: check cert
 
@@ -126,7 +126,7 @@ class SSLSocket(ssl.SSLSocket):
         if self.__handshake_flag == __SENDING_IDENTIFY__:
             message_length = 20 + self.client_key.size
             # TODO!
-            self.send(self.__bufferv[:message_length])
+            self._ssl_sock.send(self.__bufferv[:message_length])
 
             self.__buffered = 0
             self.__handshake_flag = __WAIT_ACK__
@@ -149,3 +149,27 @@ class SSLSocket(ssl.SSLSocket):
                 return __WAIT_ACK__
 
         return __READY__
+
+    def getpeercert(self, binary=False):
+        return self._ssl_sock.getpeercert(binary)
+
+    def send(self, data):
+        return self._ssl_sock.send(data)
+
+    def recv(self, bufsize, flags=0):
+        return self._ssl_sock.recv(bufsize, flags)
+
+    def recv_into(self, buffer, nbytes=0, flags=0):
+        return self._ssl_sock.recv_into(buffer, nbytes, flags)
+
+    def close(self):
+        self._ssl_sock.close()
+
+    def fileno(self):
+        return self._ssl_sock.fileno()
+
+    def setblocking(self, flag):
+        return self._ssl_sock.setblocking(flag)
+
+    def settimeout(self, value):
+        return self._ssl_sock.settimeout(value)

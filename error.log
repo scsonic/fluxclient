@@ -1,0 +1,46 @@
+src/utils/utils.cpp:3589:13: error: no viable overloaded '='
+ 3589 |   __pyx_v_v = __pyx_v_obj;
+      |   ~~~~~~~~~ ^ ~~~~~~~~~~~
+src/utils/path_vector.h:5:9: note: candidate function (the implicit copy assignment operator) not viable: no known conversion from 'PyObject *' (aka '_object *') to 'const PathVector' for 1st argument
+    5 | typedef struct{
+      |         ^~~~~~
+src/utils/path_vector.h:5:9: note: candidate function (the implicit move assignment operator) not viable: no known conversion from 'PyObject *' (aka '_object *') to 'PathVector' for 1st argument
+    5 | typedef struct{
+      |         ^~~~~~
+src/utils/utils.cpp:9492:3: warning: 'tp_print' is deprecated [-Wdeprecated-declarations]
+ 9492 |   0, /*tp_print*/
+      |   ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/cpython/object.h:260:5: note: 'tp_print' has been explicitly marked deprecated here
+  260 |     Py_DEPRECATED(3.8) int (*tp_print)(PyObject *, FILE *, int);
+      |     ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/pyport.h:515:54: note: expanded from macro 'Py_DEPRECATED'
+  515 | #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+      |                                                      ^
+src/utils/utils.cpp:9595:3: warning: 'tp_print' is deprecated [-Wdeprecated-declarations]
+ 9595 |   0, /*tp_print*/
+      |   ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/cpython/object.h:260:5: note: 'tp_print' has been explicitly marked deprecated here
+  260 |     Py_DEPRECATED(3.8) int (*tp_print)(PyObject *, FILE *, int);
+      |     ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/pyport.h:515:54: note: expanded from macro 'Py_DEPRECATED'
+  515 | #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+      |                                                      ^
+src/utils/utils.cpp:9919:3: warning: 'tp_print' is deprecated [-Wdeprecated-declarations]
+ 9919 |   0, /*tp_print*/
+      |   ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/cpython/object.h:260:5: note: 'tp_print' has been explicitly marked deprecated here
+  260 |     Py_DEPRECATED(3.8) int (*tp_print)(PyObject *, FILE *, int);
+      |     ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/pyport.h:515:54: note: expanded from macro 'Py_DEPRECATED'
+  515 | #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+      |                                                      ^
+src/utils/utils.cpp:12727:5: warning: 'tp_print' is deprecated [-Wdeprecated-declarations]
+ 12727 |     0,
+       |     ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/cpython/object.h:260:5: note: 'tp_print' has been explicitly marked deprecated here
+  260 |     Py_DEPRECATED(3.8) int (*tp_print)(PyObject *, FILE *, int);
+      |     ^
+/Users/scsonic/.local/share/uv/python/cpython-3.8.20-macos-aarch64-none/include/python3.8/pyport.h:515:54: note: expanded from macro 'Py_DEPRECATED'
+  515 | #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+      |                                                      ^
+4 warnings and 1 error generated.

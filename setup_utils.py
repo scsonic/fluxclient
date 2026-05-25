@@ -83,13 +83,13 @@ def get_version():
 
 
 def get_install_requires():
-    return ['setuptools', 'pycrypto', 'pyserial', 'pillow', 'numpy', 'scipy',
+    return ['setuptools', 'pycryptodome', 'pyserial', 'pillow', 'numpy', 'scipy',
             'ecdsa', 'lxml', 'pyasn1==0.1.9']
 
 
 def get_packages():
     return [name
-            for _, name, ispkg in walk_packages(".")
+            for _, name, ispkg in walk_packages(["."])
             if name.startswith("fluxclient") and ispkg]
 
 
@@ -135,6 +135,7 @@ def create_utils_extentions():
         Extension(
             'fluxclient.utils._utils',
             sources=[
+                "src/utils/g2f_module.cpp",
                 "src/utils/utils_module.cpp",
                 "src/utils/utils.pyx"],
             language="c++",
@@ -153,15 +154,20 @@ def create_pcl_extentions():
 
     try:
         if is_darwin():
+            # Add Homebrew search paths for Apple Silicon
+            if os.path.exists("/opt/homebrew/include"):
+                include_dirs.append("/opt/homebrew/include")
+            if os.path.exists("/opt/homebrew/lib"):
+                library_dirs.append("/opt/homebrew/lib")
+
             try:
                 include_dirs += [locate_includes("flann")]
             except RuntimeError:
                 sys.stderr.write("library flann not found, its may cause "
                                  "compile issue in some environ.")
 
-            if not os.path.exists("/usr/local/include/boost"):
-                raise RuntimeError("boost lib include not found at "
-                                   "/usr/local/include/boost/")
+            if not os.path.exists("/usr/local/include/boost") and not os.path.exists("/opt/homebrew/include/boost"):
+                raise RuntimeError("boost lib include not found")
 
         if is_posix():
             include_dirs += [locate_includes("eigen3")]
@@ -170,12 +176,16 @@ def create_pcl_extentions():
                           "pcl_search", "pcl_sample_consensus", "pcl_filters",
                           "pcl_features", "pcl_segmentation", "pcl_surface",
                           "pcl_registration", "pcl_keypoints"]
-            if has_package("pcl_common-1.8"):
-                include_dirs += [locate_includes("pcl_common-1.8")]
-                library_dirs += [locate_library("pcl_common-1.8")]
-            elif has_package("pcl_common-1.7"):
-                include_dirs += [locate_includes("pcl_common-1.7")]
-                library_dirs += [locate_library("pcl_common-1.7")]
+            
+            pcl_package = None
+            for v in ["1.15", "1.14", "1.13", "1.12", "1.11", "1.10", "1.9", "1.8", "1.7"]:
+                if has_package("pcl_common-" + v):
+                    pcl_package = "pcl_common-" + v
+                    break
+            
+            if pcl_package:
+                include_dirs += [locate_includes(pcl_package)]
+                library_dirs += [locate_library(pcl_package)]
             else:
                 raise RuntimeError("Can not locate pcl includes.")
         elif is_windows():
@@ -238,12 +248,12 @@ def create_pcl_extentions():
         import traceback
         sys.stderr.write("\033[93m")
         traceback.print_exc(file=sys.stderr)
-        sys.stderr("""\033[93m
+        sys.stderr.write("""\033[93m
 *****************************************************************************
 * Can not find pcl libraries, `fluxclient.scanner` and `fluxclient.printer` *
 * will not work properly.                                                   *
 *****************************************************************************
-\033[0m""", file=sys.stderr)
+\033[0m""")
         return []
 
     extensions = []

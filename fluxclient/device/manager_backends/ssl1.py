@@ -91,7 +91,7 @@ class SSL1Backend(ManagerAbstractBackend):
         if hello != b"FLUX0003":
             raise NotSupportError(self.model_id, self.version)
 
-        self.sock = ssl.SSLSocket(s)
+        self.sock = ssl.wrap_socket(s)
 
         # Stage 1: Recv randbytes
         self.randbytes = self.recv_bytes(64)

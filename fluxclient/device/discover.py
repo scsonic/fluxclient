@@ -161,6 +161,13 @@ has been found or the computer recived a new status from a device.
 
         self._break = True
 
+    def try_receive(self, socks, callback, timeout=1.5):
+        return self.try_recive(socks, callback, timeout)
+
+    @property
+    def tcp_devices(self):
+        return []
+
     def try_recive(self, socks, callback, timeout=1.5):
         for sock in select(socks, (), (), timeout)[0]:
             uuid = self.on_recive(sock)
