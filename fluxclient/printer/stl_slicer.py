@@ -598,7 +598,7 @@ class StlSlicer(object):
         points_list = []
         points_map = {}  # key: points, value: index
         counter = 0
-        faces = np.zeros(0, dtype=np.int)
+        faces = np.zeros(0, dtype=int)
         if cls.ascii_or_binary(file_data, byte_order):
             tFaces = []
             # ascii stl file
@@ -637,7 +637,7 @@ class StlSlicer(object):
                     tFaces.append(pIdx)
             # Compact python list to nparray
             logger.info("np array convert (ascii) %d " % len(tFaces))
-            faces = np.array(tFaces, dtype=np.int)
+            faces = np.array(tFaces, dtype=int)
             del tFaces
             gc.collect()
         else:
@@ -649,7 +649,7 @@ class StlSlicer(object):
             index = 84
 
             # declare static type np array
-            faces = np.zeros(length * 3, dtype=np.int)
+            faces = np.zeros(length * 3, dtype=int)
             fptr = 0
 
             for i in range(length):
